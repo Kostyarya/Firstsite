@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Рябцев Константин Евгеньевич</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="#" data-page="home">КРЕ</a>
+      <nav aria-label="Основная навигация">
+        <button class="nav-link active" data-page="home">Главная</button>
+        <button class="nav-link" data-page="about">О проекте</button>
+        <button class="nav-link" data-page="contacts">Контакты</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page active" id="home">
+      <div class="hero">
+        <p class="eyebrow">Учебный проект</p>
+        <h1>Рябцев Константин Евгеньевич</h1>
+        <p class="hero-text">Этот сайт создан для первой аттестации.</p>
+        <button class="primary-button" data-page="about">О проекте</button>
+      </div>
+    </section>
+
+    <section class="page" id="about">
+      <div class="content-card">
+        <p class="eyebrow">Информация</p>
+        <h1>О проекте</h1>
+        <p>Этот сайт – простой учебный проект, созданный для первой аттестации.</p>
+        <p>Он состоит из главной страницы, раздела с информацией о проекте и страницы контактов. Сайт выполнен с использованием HTML, CSS и JavaScript.</p>
+      </div>
+    </section>
+
+    <section class="page" id="contacts">
+      <div class="content-card">
+        <p class="eyebrow">Связь</p>
+        <h1>Контакты</h1>
+        <p>Связаться со мной можно по электронной почте:</p>
+        <a class="email" href="mailto:konstantin.ryabtsev@inbox.ru">konstantin.ryabtsev@inbox.ru</a>
+
+        <form class="contact-form" id="contact-form" novalidate>
+          <h2>Написать сообщение</h2>
+
+          <div class="field">
+            <label for="name">Ваше имя</label>
+            <input type="text" id="name" name="name" placeholder="Например, Иван" autocomplete="name" required>
+            <span class="error" data-error-for="name"></span>
+          </div>
+
+          <div class="field">
+            <label for="email">Электронная почта</label>
+            <input type="email" id="email" name="email" placeholder="name@example.com" autocomplete="email" required>
+            <span class="error" data-error-for="email"></span>
+          </div>
+
+          <div class="field">
+            <label for="message">Сообщение</label>
+            <textarea id="message" name="message" rows="5" placeholder="Напишите, что хотите передать" required></textarea>
+            <span class="error" data-error-for="message"></span>
+          </div>
+
+          <button type="submit" class="primary-button">Отправить</button>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© Рябцев Константин Евгеньевич</span>
+      <span>Сайт для первой аттестации</span>
+    </div>
+  </footer>
+
+  <script>
+    const pageButtons = document.querySelectorAll('[data-page]');
+    const pages = document.querySelectorAll('.page');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    function showPage(pageName) {
+      pages.forEach(page => page.classList.toggle('active', page.id === pageName));
+      navLinks.forEach(link => link.classList.toggle('active', link.dataset.page === pageName));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    pageButtons.forEach(button => {
+      button.addEventListener('click', event => {
+        event.preventDefault();
+        showPage(button.dataset.page);
+      });
+    });
+
+    const form = document.getElementById('contact-form');
+    const statusBox = document.getElementById('form-status');
+    const OWNER_EMAIL = 'konstantin.ryabtsev@inbox.ru';
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    function setError(field, text) {
+      form.querySelector('[data-error-for="' + field.id + '"]').textContent = text;
+      field.classList.toggle('invalid', Boolean(text));
+    }
+
+    function validate() {
+      const name = form.elements.name;
+      const email = form.elements.email;
+      const message = form.elements.message;
+      let ok = true;
+
+      if (name.value.trim().length < 2) {
+        setError(name, 'Введите имя (минимум 2 символа)');
+        ok = false;
+      } else {
+        setError(name, '');
+      }
+
+      if (!emailPattern.test(email.value.trim())) {
+        setError(email, 'Введите корректный адрес электронной почты');
+        ok = false;
+      } else {
+        setError(email, '');
+      }
+
+      if (message.value.trim().length < 5) {
+        setError(message, 'Сообщение должно содержать минимум 5 символов');
+        ok = false;
+      } else {
+        setError(message, '');
+      }
+
+      return ok;
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      statusBox.textContent = '';
+      statusBox.className = 'form-status';
+
+      if (!validate()) {
+        statusBox.textContent = 'Проверьте поля формы.';
+        statusBox.classList.add('error-text');
+        return;
+      }
+
+      const name = form.elements.name.value.trim();
+      const email = form.elements.email.value.trim();
+      const message = form.elements.message.value.trim();
+
+      const subject = 'Сообщение с сайта от ' + name;
+      const body = 'Имя: ' + name + '\nПочта: ' + email + '\n\n' + message;
+
+      window.location.href = 'mailto:' + OWNER_EMAIL +
+        '?subject=' + encodeURIComponent(subject) +
+        '&body=' + encodeURIComponent(body);
+
+      statusBox.textContent = 'Спасибо, ' + name + '! Откроется почтовая программа с готовым письмом, останется нажать «Отправить».';
+      statusBox.classList.add('success-text');
+      form.reset();
+    });
+
+    form.querySelectorAll('input, textarea').forEach(field => {
+      field.addEventListener('input', () => setError(field, ''));
+    });
+  </script>
+</body>
+</html>
